@@ -38,11 +38,9 @@ button{cursor:pointer}.red{background:#fe2c55;color:#fff;border:0;padding:14px;b
 
 <div id="app" style="display:none">
 <section id="home" class="page active"><div id="feed"></div></section>
-
 <section id="discover" class="page"><div class="box">
 <h2>Discover</h2><input id="search" placeholder="Search username" oninput="loadUsers()">
 <div id="users"></div></div></section>
-
 <section id="postPage" class="page"><div class="box">
 <h2>Post for KELVICK</h2><br>
 <input type="file" id="file" accept="image/*,video/*,audio/*" onchange="previewFile()" style="display:none">
@@ -51,19 +49,18 @@ button{cursor:pointer}.red{background:#fe2c55;color:#fff;border:0;padding:14px;b
 <button class="red" onclick="upload()">➕ Post am</button><br><br>
 <button class="red" style="background:#333" onclick="record()" id="rec">🎤 Record voice note</button>
 <p id="postMsg" style="margin-top:15px"></p></div></section>
-
 <section id="chat" class="page">
 <div class="box" style="padding-bottom:0"><h2>💬 KELVICK Chat</h2><p>Everybody fit gist here</p></div>
 <div id="chatBox"></div>
 <div id="chatBar"><input id="chatText" placeholder="Write message..."><button onclick="sendChat()">Send</button></div>
 </section>
-
 <section id="profile" class="page"><div class="box">
 <h2 id="profileName"></h2>
 <div class="stats">
 <div onclick="showPeople('following')"><b id="followingCount">0</b>Following</div>
 <div onclick="showPeople('followers')"><b id="followersCount">0</b>Followers</div>
 <div><b id="likesCount">0</b>Likes</div>
+<div><b id="viewsCount">0</b>Views</div>
 </div>
 <div id="people"></div>
 <button class="red" style="background:#333" onclick="logout()">Logout</button>
@@ -87,14 +84,12 @@ button{cursor:pointer}.red{background:#fe2c55;color:#fff;border:0;padding:14px;b
 
 <script>
 const db=supabase.createClient("https://ywrgqtmkycvktzootxkb.supabase.co","sb_publishable_h9j0WRlwNCTmtpg0_q86XA_cfPZ5kid");
-let me="",loginMode=false,currentPost="",recorder,chunks=[];
+let me="",loginMode=false,currentPost="",recorder,chunks=[],viewed=new Set();
 const $=id=>document.getElementById(id);
-
 function switchAuth(){loginMode=!loginMode;$("username").style.display=loginMode?"none":"block";
 $("authTitle").textContent=loginMode?"Welcome back":"Create your account";
 $("authBtn").textContent=loginMode?"Login":"Sign Up";
 $("switchText").innerHTML=loginMode?'No account? <b onclick="switchAuth()" style="color:#fe2c55">Sign Up</b>':'Already get account? <b onclick="switchAuth()" style="color:#fe2c55">Login</b>';}
-
 async function authAction(){
  $("authMsg").textContent="Wait small...";
  let email=$("email").value.trim(),pass=$("password").value;
@@ -120,7 +115,6 @@ async function enter(user){
 }
 async function logout(){await db.auth.signOut();location.reload();}
 db.auth.getSession().then(({data})=>{if(data.session)enter(data.session.user);});
-
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $(id).classList.add("active");
@@ -139,38 +133,45 @@ function previewFile(){
  `<img src="${url}" style="width:100%;max-height:55vh;object-fit:cover">`:"🎵 Audio don choose";
  $("postMsg").textContent="Na this one you choose. Tap Post am 🔥";
 }
-
 setInterval(function(){
- document.querySelectorAll("#feed video").forEach(function(v){
-  const r=v.getBoundingClientRect();
-  const visible=r.top>=-120 && r.bottom<=window.innerHeight+120;
+ document.querySelectorAll("#feed .post").forEach(function(p){
+  const r=p.getBoundingClientRect(),v=p.querySelector("video");
+  const visible=r.top<window.innerHeight/2 && r.bottom>window.innerHeight/2;
   if(visible && $("home").classList.contains("active")){
-   v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){});});
-  }else v.pause();
+   if(v){v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){});});}
+   const name=p.dataset.name;
+   if(me && name && !viewed.has(name)){
+    viewed.add(name);
+    db.from("views").insert({post_name:name,username:me}).then(function(){
+     const s=p.querySelector(".viewCount");
+     if(s)s.textContent=Number(s.textContent||0)+1;
+    });
+   }
+  }else if(v)v.pause();
  });
 },400);
-
 async function countRows(table,col,val){const {count}=await db.from(table).select("*",{count:"exact",head:true}).eq(col,val);return count||0;}
 async function getFiles(){const {data}=await db.storage.from("media").list("",{sortBy:{column:"created_at",order:"desc"}});
 return (data||[]).filter(f=>f.name!==".emptyFolderPlaceholder");}
 function ownerOf(name){return name.includes("__")?name.split("__")[0]:"kelvin";}
 function urlOf(name){return db.storage.from("media").getPublicUrl(name).data.publicUrl;}
-
 async function loadFeed(){
  const files=await getFiles();$("feed").innerHTML=files.length?"":"<div class='box'>No post yet. Tap + post first 🔥</div>";
  for(const f of files){
   const owner=ownerOf(f.name),url=urlOf(f.name);
   const likes=await countRows("likes","post_name",f.name);
   const comments=await countRows("comments","post_name",f.name);
+  const views=await countRows("views","post_name",f.name);
   const followers=await countRows("follows","following",owner);
   let media=/\.(mp4|mov)$/i.test(f.name)?`<video src="${url}" loop playsinline preload="metadata"></video>`:
   /\.(mp3|wav|m4a|ogg|webm)$/i.test(f.name)?`<div><div class="big">🎵</div><audio src="${url}" controls></audio></div>`:`<img src="${url}">`;
-  const d=document.createElement("div");d.className="post";
+  const d=document.createElement("div");d.className="post";d.dataset.name=f.name;
   d.innerHTML=media+`<div class="owner"><b>@${owner}</b> • ${followers} followers<br>
   ${owner!==me?`<button onclick="followUser('${owner}')">Follow</button>`:""}</div>
   <div class="side">
   <button onclick="likePost('${f.name}')">❤️<span>${likes}</span></button>
   <button onclick="openComments('${f.name}')">💬<span>${comments}</span></button>
+  <button>👁️<span class="viewCount">${views}</span></button>
   <button onclick="sharePost('${url}')">↗️<span>Share</span></button></div>`;
   d.onclick=function(e){if(e.target.tagName==="VIDEO"){e.target.paused?e.target.play():e.target.pause();}};
   $("feed").appendChild(d);
@@ -189,13 +190,11 @@ async function followUser(owner){
  loadFeed();loadUsers();loadProfile();
 }
 function sharePost(url){if(navigator.share)navigator.share({title:"KELVICK",url});else{navigator.clipboard.writeText(url);alert("Link copied 🔥");}}
-
 async function openComments(name){currentPost=name;$("commentSheet").style.display="block";
  const {data}=await db.from("comments").select("*").eq("post_name",name).order("created_at");
  $("commentList").innerHTML=data.length?data.map(c=>`<p style="margin:10px 0"><b>@${c.username}</b> ${c.text}</p>`).join(""):"No comment yet";}
 async function sendComment(){let text=$("commentText").value.trim();if(!text)return;
  await db.from("comments").insert({post_name:currentPost,username:me,text});$("commentText").value="";openComments(currentPost);loadFeed();}
-
 async function loadUsers(){
  const q=$("search").value.trim().toLowerCase();
  const {data}=await db.from("profiles").select("*").order("created_at");
@@ -216,7 +215,6 @@ async function record(){
  recorder.onstop=()=>{$("rec").textContent="🎤 Record voice note";stream.getTracks().forEach(t=>t.stop());
  sendFile(new Blob(chunks,{type:"audio/webm"}),"voice-"+Date.now()+".webm");};
  recorder.start();$("rec").textContent="⏹️ Tap to finish";}
-
 async function loadChat(){if(!me)return;
  const {data}=await db.from("messages").select("*").order("created_at").limit(200);
  $("chatBox").innerHTML=(data||[]).map(m=>`<div class="msg"><b>@${m.username}:</b> ${m.text}</div>`).join("");
@@ -224,14 +222,17 @@ async function loadChat(){if(!me)return;
 async function sendChat(){let text=$("chatText").value.trim();if(!text)return;
  await db.from("messages").insert({username:me,text});$("chatText").value="";loadChat();}
 setInterval(()=>{if($("chat").classList.contains("active"))loadChat();},3000);
-
 async function loadProfile(){if(!me)return;$("profileName").textContent="@"+me;
  $("followersCount").textContent=await countRows("follows","following",me);
  $("followingCount").textContent=await countRows("follows","follower",me);
  const files=(await getFiles()).filter(f=>ownerOf(f.name)===me);
- let totalLikes=0;
- for(const f of files)totalLikes+=await countRows("likes","post_name",f.name);
+ let totalLikes=0,totalViews=0;
+ for(const f of files){
+  totalLikes+=await countRows("likes","post_name",f.name);
+  totalViews+=await countRows("views","post_name",f.name);
+ }
  $("likesCount").textContent=totalLikes;
+ $("viewsCount").textContent=totalViews;
  $("myGrid").innerHTML=files.map(f=>{const url=urlOf(f.name);
  return /\.(mp4|mov)$/i.test(f.name)?`<video src="${url}"></video>`:
  /\.(mp3|wav|m4a|ogg|webm)$/i.test(f.name)?`<div style="height:150px;background:#222;display:flex;align-items:center;justify-content:center;font-size:45px">🎵</div>`:`<img src="${url}">`;}).join("");
