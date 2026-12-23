@@ -1,5 +1,4 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes">
 <title>KELVICK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -7,241 +6,161 @@
 input,textarea{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:1px solid #333;background:#161616;color:#fff;font-size:16px}
 button{cursor:pointer}.red{background:#fe2c55;color:#fff;border:0;padding:14px;border-radius:10px;font-weight:bold;width:100%;font-size:16px}
 .grey{background:#333!important}
-#auth{padding:50px 25px;max-width:420px;margin:auto;text-align:center}#auth h1{font-size:42px;letter-spacing:2px;margin-bottom:8px}
+#auth{padding:50px 25px;max-width:420px;margin:auto;text-align:center}#auth h1{font-size:42px;margin-bottom:8px}
 .page{display:none;height:calc(100vh - 65px);overflow-y:auto}.page.active{display:block}
 #feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}
-.post{position:relative;height:calc(100vh - 65px);scroll-snap-align:start;display:flex;align-items:center;justify-content:center;background:#111}
-.post img,.post video{width:100%;height:100%;object-fit:cover}.big{font-size:80px}
-.side{position:absolute;right:10px;bottom:70px;display:flex;flex-direction:column;gap:11px;text-align:center;z-index:5}
-.side button{background:none;border:0;color:#fff;font-size:29px}.side span{font-size:11px;display:block}
+.post{position:relative;height:calc(100vh - 65px);scroll-snap-align:start;background:#111;display:flex;align-items:center;justify-content:center}
+.post img,.post video{width:100%;height:100%;object-fit:cover}
+.side{position:absolute;right:10px;bottom:80px;display:flex;flex-direction:column;gap:14px;text-align:center;z-index:5}
+.side button{background:none;border:0;color:#fff;font-size:30px}.side span{font-size:11px;display:block}
 .owner{position:absolute;left:12px;bottom:22px;z-index:5;text-shadow:1px 1px 3px #000;max-width:75%}
 .owner button{background:#fe2c55;color:#fff;border:0;padding:7px 14px;border-radius:7px;font-weight:bold;margin-top:7px}
-.caption{margin-top:5px;font-size:15px}
 #nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#000;border-top:1px solid #222;display:none;justify-content:space-around;align-items:center;z-index:20}
-#nav button{background:none;border:0;color:#fff;font-size:22px;text-align:center}#nav span{display:block;font-size:11px}
+#nav button{background:none;border:0;color:#fff;font-size:22px}#nav span{display:block;font-size:11px}
 #plus{background:#fff!important;color:#000!important;border-radius:9px;padding:2px 14px;font-size:28px!important;font-weight:bold}
-.box{padding:20px}.user{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #222}
-.user button{background:#fe2c55;color:#fff;border:0;padding:8px 15px;border-radius:7px;font-weight:bold}
-.avatar{width:48px;height:48px;border-radius:50%;background:#fe2c55;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex:none;object-fit:cover;position:relative}
-.online{position:absolute;right:0;bottom:0;width:14px;height:14px;background:#31d158;border:2px solid #000;border-radius:50%}
-.contact{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #222}
-#chatBox{height:calc(100vh - 205px);overflow-y:auto;padding:15px}
+.box{padding:20px}.user,.contact,.notif,.sound{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #222}
+.user{justify-content:space-between}.user button,.sound button{background:#fe2c55;color:#fff;border:0;padding:8px 14px;border-radius:7px;font-weight:bold}
+.avatar{width:48px;height:48px;border-radius:50%;background:#fe2c55;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex:none;object-fit:cover}
+#chatBox{height:calc(100vh - 190px);overflow-y:auto;padding:15px}
 .bubble{max-width:78%;padding:11px 14px;border-radius:18px;margin:8px 0;clear:both;word-break:break-word}
-.bubble img{max-width:100%;border-radius:12px}
-.mine{background:#fe2c55;float:right;border-bottom-right-radius:4px}
-.theirs{background:#262626;float:left;border-bottom-left-radius:4px}
-#chatBar{display:flex;gap:6px;padding:10px;align-items:center}#chatBar input{margin:0}
-#chatBar button{background:#fe2c55;color:#fff;border:0;padding:0 13px;height:48px;border-radius:10px;font-weight:bold;font-size:18px}
-.stats{display:flex;justify-content:space-around;text-align:center;margin:22px 0}.stats b{font-size:20px;display:block}.stats div{cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.gridItem{position:relative;height:150px;background:#222}
+.mine{background:#fe2c55;float:right}.theirs{background:#262626;float:left}
+#chatBar{display:flex;gap:7px;padding:10px}#chatBar input{margin:0}
+#chatBar button{background:#fe2c55;color:#fff;border:0;padding:0 16px;border-radius:10px;font-weight:bold}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:22px 0}.stats b{font-size:20px;display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.gridItem{height:150px;background:#222;position:relative}
 .grid img,.grid video{width:100%;height:150px;object-fit:cover}
-.lock{position:absolute;top:5px;left:7px;font-size:18px;text-shadow:1px 1px 3px #000}
+.dpBig{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#fe2c55;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:bold;margin:14px auto}
+#bell{position:fixed;top:16px;right:16px;z-index:25;background:rgba(0,0,0,.55);border:0;color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%;display:none}
+#badge{position:absolute;top:-3px;right:-3px;background:#fe2c55;font-size:12px;font-weight:bold;min-width:21px;height:21px;border-radius:11px;display:none;align-items:center;justify-content:center}
+.row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #222}
 #commentSheet{position:fixed;left:0;right:0;bottom:0;height:65vh;background:#161616;z-index:60;display:none;padding:18px;border-radius:18px 18px 0 0}
 #commentList{height:calc(100% - 115px);overflow-y:auto;margin:12px 0}
-#viewer{position:fixed;inset:0;background:#000;z-index:50;display:none}
-#viewer .post{height:100vh}
+#viewer{position:fixed;inset:0;background:#000;z-index:50;display:none}#viewer .post{height:100vh}
 .topBtn{position:absolute;top:18px;z-index:9;background:rgba(0,0,0,.5);color:#fff;border:0;font-size:26px;width:44px;height:44px;border-radius:50%}
-.menu{position:absolute;top:70px;right:12px;z-index:10;background:#222;border-radius:12px;padding:8px;display:none}
-.menu button{display:block;width:190px;background:none;border:0;color:#fff;text-align:left;padding:13px;font-size:16px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #222}
-#bell{position:fixed;top:16px;right:16px;z-index:25;background:rgba(0,0,0,.55);border:0;color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%;display:none}
-#badge{position:absolute;top:-3px;right:-3px;background:#fe2c55;color:#fff;font-size:12px;font-weight:bold;min-width:21px;height:21px;border-radius:11px;display:none;align-items:center;justify-content:center;padding:0 5px}
-.notif{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #222}
-.notif.unread{background:#1c0d12}
-.sound{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #222}
-.sound button{background:#fe2c55;color:#fff;border:0;padding:9px 13px;border-radius:8px;font-weight:bold}
-.sound img{width:56px;height:56px;border-radius:8px;object-fit:cover}
-#cameraPage{position:relative;background:#000;overflow:hidden}
-#camVideo{width:100%;height:100%;object-fit:cover}
-#camSticker{position:absolute;top:16%;left:50%;transform:translateX(-50%);font-size:110px;z-index:4;pointer-events:none;text-shadow:2px 2px 8px #000}
-#liveBadge{position:absolute;top:76px;left:14px;z-index:7;background:#fe2c55;padding:6px 12px;border-radius:7px;font-weight:bold;display:none}
-.camTop{position:absolute;top:16px;left:14px;right:70px;z-index:6;display:flex;justify-content:space-between}
+#cameraPage{position:relative;overflow:hidden}#camVideo{width:100%;height:100%;object-fit:cover}
+#camSticker{position:absolute;top:15%;left:50%;transform:translateX(-50%);font-size:100px;z-index:4;pointer-events:none;text-align:center}
+.camTop{position:absolute;top:16px;left:14px;right:14px;z-index:6;display:flex;justify-content:space-between}
 .camTop button{background:rgba(0,0,0,.55);color:#fff;border:0;width:46px;height:46px;border-radius:50%;font-size:24px}
 .camBottom{position:absolute;left:0;right:0;bottom:14px;z-index:6;text-align:center}
 .filterRow{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
-.filterRow button{flex:none;background:rgba(0,0,0,.65);color:#fff;border:2px solid #555;padding:9px 13px;border-radius:20px;font-size:15px}
+.filterRow button{flex:none;background:rgba(0,0,0,.65);color:#fff;border:2px solid #555;padding:9px 13px;border-radius:20px}
 .filterRow button.active{border-color:#fe2c55;background:#fe2c55;font-weight:bold}
-#snapBtn{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#fe2c55;color:#fff;font-size:30px}
+#snapBtn{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#fe2c55;font-size:30px}
 #camRecBtn{width:58px;height:58px;border-radius:50%;border:4px solid #fff;background:#333;color:#fff;font-size:22px;margin-left:16px}
-#feedTabs{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:8;display:flex;gap:22px;text-shadow:1px 1px 4px #000;font-size:17px}
-#feedTabs b{opacity:.65;cursor:pointer;padding-bottom:5px}
-#feedTabs b.active{opacity:1;border-bottom:3px solid #fff}
-#storyBar{position:absolute;top:58px;left:10px;right:75px;z-index:8;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}
-.story{text-align:center;font-size:11px;text-shadow:1px 1px 3px #000;flex:none}
-.story .ring{width:56px;height:56px;border-radius:50%;border:3px solid #fe2c55;padding:2px;margin:auto;background:#222;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden}
-.story img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.tabs{display:flex;gap:10px;margin:14px 0}
-.tabs button{flex:1;padding:12px;border-radius:9px;border:0;background:#262626;color:#fff;font-weight:bold}
-.tabs button.active{background:#fe2c55}
-.dpBig{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#fe2c55;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:bold;margin:14px auto}
-.verified{color:#25d0ff}
-#duetPage{position:relative;background:#000;overflow:hidden}
-#duetWrap{display:flex;height:72%}
-#duetWrap video{width:50%;height:100%;object-fit:cover}
+.sound img{width:56px;height:56px;border-radius:8px;object-fit:cover}
 </style></head><body>
 
-<div id="auth">
-<h1>KELVICK</h1><p id="authTitle">Create your account</p><br>
+<div id="auth"><h1>KELVICK</h1><p id="authTitle">Create your account</p><br>
 <input id="username" placeholder="Write your username">
 <input id="email" type="email" placeholder="Write your email">
 <input id="password" type="password" placeholder="Write your password">
 <button class="red" onclick="authAction()" id="authBtn">Sign Up</button><br><br>
 <p id="switchText">Already get account? <b onclick="switchAuth()" style="color:#fe2c55">Login</b></p>
-<p id="authMsg" style="margin-top:15px"></p>
-</div>
+<p id="authMsg" style="margin-top:15px"></p></div>
 
 <button id="bell" onclick="showPage('notifications')">🔔<span id="badge"></span></button>
 
 <div id="app" style="display:none">
-<section id="home" class="page active" style="position:relative">
-<div id="feedTabs"><b id="tabForYou" class="active" onclick="setFeedMode('foryou')">For You</b><b id="tabFollowing" onclick="setFeedMode('following')">Following</b></div>
-<div id="storyBar"></div>
-<input type="file" id="storyFile" accept="image/*,video/*" style="display:none" onchange="uploadStory()">
-<div id="feed"></div>
-</section>
+<section id="home" class="page active"><div id="feed"></div></section>
 
-<section id="notifications" class="page"><div class="box">
-<h2>🔔 Notifications</h2><br><div id="notifList"></div>
-</div></section>
+<section id="notifications" class="page"><div class="box"><h2>🔔 Notifications</h2><br><div id="notifList"></div></div></section>
 
-<section id="discover" class="page"><div class="box">
-<h2>Discover</h2>
-<input id="search" placeholder="Search username, caption or #hashtag" oninput="loadUsers();searchCaptions()">
-<div id="captionResults"></div>
-<div id="users"></div></div></section>
+<section id="discover" class="page"><div class="box"><h2>Discover</h2>
+<input id="search" placeholder="Search username" oninput="loadUsers()"><div id="users"></div></div></section>
 
-<section id="postPage" class="page"><div class="box">
-<h2>Post for KELVICK</h2><br>
+<section id="postPage" class="page"><div class="box"><h2>Post for KELVICK</h2><br>
 <p id="chosenSound" style="color:#fe2c55;margin-bottom:10px"></p>
 <input type="file" id="file" accept="image/*,video/*,audio/*" onchange="previewFile()" style="display:none">
-<button class="red" onclick="openCamera(false)">📸 Camera + Filters</button><br><br>
-<button class="red" style="background:#e60023" onclick="openCamera(true)">🔴 Go LIVE</button><br><br>
-<button class="red grey" onclick="pickMedia()">📁 Choose photo / video</button><br><br>
+<button class="red" onclick="openCamera()">📸 Camera + Funny Face</button><br><br>
+<button class="red grey" onclick="document.getElementById('file').click()">📁 Choose photo / video</button><br><br>
 <button class="red grey" onclick="showPage('sounds')">🎵 Sounds</button><br><br>
 <div id="preview"></div>
-<textarea id="captionInput" placeholder="Write caption... example: My dance 🔥 #kelvick #dance"></textarea>
-<button class="red" onclick="upload()">➕ Post am</button><br><br>
-<button class="red grey" onclick="record()" id="rec">🎤 Record voice note / new sound</button>
+<textarea id="captionInput" placeholder="Write caption #kelvick"></textarea>
+<button class="red" onclick="upload()">➕ Post am</button>
 <p id="postMsg" style="margin-top:15px"></p></div></section>
 
 <section id="cameraPage" class="page">
 <video id="camVideo" autoplay playsinline muted></video>
-<div id="camSticker"></div><div id="liveBadge">🔴 LIVE</div>
-<canvas id="camCanvas" style="display:none"></canvas>
+<div id="camSticker"></div><canvas id="camCanvas" style="display:none"></canvas>
 <div class="camTop"><button onclick="closeCamera()">✕</button><button onclick="switchCamera()">🔄</button></div>
 <div class="camBottom">
-<div class="filterRow" id="stickerRow"></div>
-<div class="filterRow" id="filterRow">
+<div class="filterRow" id="effectRow"></div>
+<div class="filterRow">
 <button class="active" onclick="setFilter(this,'none')">Normal</button>
-<button onclick="setFilter(this,'brightness(1.18) contrast(.94) saturate(1.25)')">✨ Beauty</button>
-<button onclick="setFilter(this,'saturate(1.9) contrast(1.15)')">🌈 Vivid</button>
-<button onclick="setFilter(this,'sepia(.45) saturate(1.4) brightness(1.08)')">☀️ Warm</button>
-<button onclick="setFilter(this,'hue-rotate(18deg) saturate(1.25) brightness(1.05)')">❄️ Cool</button>
-<button onclick="setFilter(this,'grayscale(1) contrast(1.15)')">⬛ B&amp;W</button>
-<button onclick="setFilter(this,'sepia(.85) contrast(1.05)')">📜 Sepia</button>
+<button onclick="setFilter(this,'brightness(1.18) saturate(1.25)')">✨ Beauty</button>
+<button onclick="setFilter(this,'saturate(1.9)')">🌈 Vivid</button>
+<button onclick="setFilter(this,'sepia(.6)')">☀️ Warm</button>
+<button onclick="setFilter(this,'grayscale(1)')">⬛ B&amp;W</button>
 <button onclick="setFilter(this,'hue-rotate(90deg) saturate(2)')">💜 Neon</button>
-<button onclick="setFilter(this,'invert(.88) hue-rotate(180deg)')">👽 Alien</button>
 </div>
 <button id="snapBtn" onclick="snapPhoto()">📸</button>
 <button id="camRecBtn" onclick="recordCamera()">⏺️</button>
-<p id="camMsg" style="margin-top:8px;text-shadow:1px 1px 3px #000">Tap 📸 snap photo, or ⏺️ record video</p>
-</div>
-</section>
-
-<section id="duetPage" class="page">
-<div id="duetWrap">
-<video id="duetOriginal" loop playsinline></video>
-<video id="duetCam" autoplay playsinline muted></video>
-</div>
-<canvas id="duetCanvas" style="display:none"></canvas>
-<div class="box" style="text-align:center">
-<h2>👥 Duet</h2><p id="duetMsg" style="color:#aaa;margin:10px">Original left, you right. Record am.</p>
-<button class="red" id="duetBtn" onclick="recordDuet()">⏺️ Start duet</button><br><br>
-<button class="red grey" onclick="closeDuet()">Cancel</button>
-</div>
-</section>
+<p id="camMsg" style="margin-top:8px">Tap effect, snap or record</p>
+</div></section>
 
 <section id="sounds" class="page"><div class="box">
 <button onclick="showPage('postPage')" style="background:none;border:0;color:#fff;font-size:28px">‹</button>
 <h2 style="display:inline"> 🎵 Sounds</h2>
 <p style="color:#aaa;margin:8px 0">Search any song, example: Dear God Dax</p>
-<div style="display:flex;gap:7px">
-<input id="soundSearch" placeholder="Search song or artist" style="margin:0" onkeydown="if(event.key==='Enter')searchSounds()">
-<button onclick="searchSounds()" style="background:#fe2c55;color:#fff;border:0;padding:0 18px;border-radius:10px;font-weight:bold">Search</button>
-</div>
-<div id="soundList"></div>
-</div></section>
+<div style="display:flex;gap:7px"><input id="soundSearch" placeholder="Search song or artist" style="margin:0">
+<button onclick="searchSounds()" style="background:#fe2c55;color:#fff;border:0;padding:0 18px;border-radius:10px;font-weight:bold">Search</button></div>
+<div id="soundList"></div></div></section>
 
 <section id="chat" class="page">
-<div id="chatHome" class="box">
-<h2>💬 Messages</h2><p style="color:#aaa;margin:6px 0 12px">Tap person, gist privately</p>
-<input id="chatSearch" placeholder="Search contact" oninput="loadContacts()">
-<div id="contacts"></div>
-</div>
+<div id="chatHome" class="box"><h2>💬 Messages</h2><br>
+<input id="chatSearch" placeholder="Search contact" oninput="loadContacts()"><div id="contacts"></div></div>
 <div id="dm" style="display:none">
 <div class="box" style="padding-bottom:5px;display:flex;gap:12px;align-items:center">
 <button onclick="backChat()" style="background:none;border:0;color:#fff;font-size:28px">‹</button>
-<div id="dmAvatarWrap"></div>
-<div><h2 id="dmName"></h2><span id="dmStatus" style="color:#aaa;font-size:13px"></span></div>
-</div>
+<div id="dmAvatar"></div><h2 id="dmName"></h2></div>
 <div id="chatBox"></div>
-<input type="file" id="dmFile" accept="image/*" style="display:none" onchange="sendDMImage()">
-<div id="chatBar">
-<button onclick="document.getElementById('dmFile').click()">🖼️</button>
-<button onclick="recordDM()" id="dmRecBtn">🎤</button>
-<input id="chatText" placeholder="Write message..." oninput="typingNow()" onkeydown="if(event.key==='Enter')sendChat()">
-<button onclick="sendChat()">➤</button>
-</div>
-</div>
-</section>
+<div id="chatBar"><input id="chatText" placeholder="Write message..."><button onclick="sendChat()">Send</button></div>
+</div></section>
 
 <section id="profile" class="page"><div class="box">
 <div style="display:flex;justify-content:space-between;align-items:center">
 <h2 id="profileName"></h2>
-<button onclick="showPage('settings')" style="background:none;border:0;color:#fff;font-size:28px">⚙️</button>
-</div>
-<div id="myDP"></div>
-<p id="profileBio" style="color:#ccc;text-align:center"></p>
-<p id="coinBalance" style="text-align:center;margin-top:8px"></p>
+<button onclick="showPage('settings')" style="background:none;border:0;color:#fff;font-size:28px">⚙️</button></div>
+<div id="myDP" onclick="document.getElementById('dpFile').click()"></div>
+<p style="text-align:center;color:#aaa;font-size:13px">📷 Tap DP to change</p>
+<input type="file" id="dpFile" accept="image/*" onchange="uploadDP()" style="display:none">
+<p id="profileBio" style="color:#ccc;text-align:center;margin-top:10px"></p>
 <div class="stats">
-<div onclick="showPeople('following')"><b id="followingCount">0</b>Following</div>
-<div onclick="showPeople('followers')"><b id="followersCount">0</b>Followers</div>
+<div><b id="followingCount">0</b>Following</div>
+<div><b id="followersCount">0</b>Followers</div>
 <div><b id="likesCount">0</b>Likes</div>
-<div><b id="viewsCount">0</b>Views</div>
-</div>
-<div id="people"></div>
-<div class="tabs">
-<button id="tabVideos" class="active" onclick="profileTab='videos';loadProfile()">🎬 Videos</button>
-<button id="tabSaved" onclick="profileTab='saved';loadProfile()">🔖 Saved</button>
-</div>
+<div><b id="viewsCount">0</b>Views</div></div>
 </div><div class="grid" id="myGrid"></div></section>
 
-<section id="userProfile" class="page"><div class="box">
-<button onclick="showPage('home')" style="background:none;border:0;color:#fff;font-size:28px">‹</button>
-<div id="otherDP"></div>
-<h2 id="otherName" style="text-align:center"></h2>
-<p id="otherBio" style="color:#ccc;text-align:center;margin-top:8px"></p>
-<div class="stats">
-<div><b id="otherFollowing">0</b>Following</div>
-<div><b id="otherFollowers">0</b>Followers</div>
-<div><b id="otherLikes">0</b>Likes</div>
-</div>
-<div style="display:flex;gap:10px">
-<button class="red" id="otherFollowBtn">Follow</button>
-<button class="red grey" id="otherMsgBtn">💬 Message</button>
-</div>
-</div><div class="grid" id="otherGrid"></div></section>
-
-<section id="settings" class="page"><div class="box"></div></section>
+<section id="settings" class="page"><div class="box">
+<button onclick="showPage('profile')" style="background:none;border:0;color:#fff;font-size:28px">‹</button>
+<h2 style="display:inline"> Settings and privacy</h2>
+<h3 style="color:#aaa;margin:24px 0 4px">ACCOUNT</h3>
+<div class="row" onclick="showPage('profile')"><div><b>👤 Edit profile</b><br><span style="color:#aaa">Tap DP for Profile to change picture</span></div><span>›</span></div>
+<b>Bio</b><textarea id="bioInput" placeholder="Write your bio"></textarea>
+<button class="red" onclick="saveBio()">Save bio</button>
+<h3 style="color:#aaa;margin:24px 0 4px">PRIVACY</h3>
+<div class="row"><div><b>🔒 Private account</b></div>
+<input type="checkbox" id="privateAccount" style="width:26px;height:26px" onchange="savePrivate()"></div>
+<div class="row" onclick="alert('No blocked account yet')"><div><b>🚫 Blocked accounts</b></div><span>›</span></div>
+<h3 style="color:#aaa;margin:24px 0 4px">CONTENT</h3>
+<div class="row" onclick="showPage('sounds')"><div><b>🎵 Sounds</b></div><span>›</span></div>
+<div class="row" onclick="showPage('notifications')"><div><b>🔔 Notifications</b></div><span>›</span></div>
+<h3 style="color:#aaa;margin:24px 0 4px">APP</h3>
+<div class="row" onclick="sharePost(location.href)"><div><b>↗️ Share KELVICK</b></div><span>›</span></div>
+<div class="row" onclick="showPage('chat');openDM('kelvick_bot')"><div><b>🤖 KELVICK Bot</b></div><span>›</span></div>
+<div class="row" onclick="alert('KELVICK v1.0 🔥')"><div><b>ℹ️ About KELVICK</b></div><span>›</span></div>
+<p id="settingsMsg" style="margin:14px 0"></p>
+<button class="red grey" onclick="logout()">Logout</button>
+</div></section>
 </div>
 
 <div id="viewer"></div>
-<div id="commentSheet">
-<b>Comments</b> <span style="float:right" onclick="commentSheet.style.display='none'">✕</span>
+<div id="commentSheet"><b>Comments</b>
+<span style="float:right" onclick="document.getElementById('commentSheet').style.display='none'">✕</span>
 <div id="commentList"></div>
 <div style="display:flex;gap:7px"><input id="commentText" placeholder="Write comment..." style="margin:0">
-<button onclick="sendComment()" style="background:#fe2c55;color:#fff;border:0;padding:0 16px;border-radius:10px">Send</button></div>
-</div>
+<button onclick="sendComment()" style="background:#fe2c55;color:#fff;border:0;padding:0 16px;border-radius:10px">Send</button></div></div>
 
 <nav id="nav">
 <button onclick="showPage('home')">🏠<span>Home</span></button>
@@ -253,35 +172,10 @@ button{cursor:pointer}.red{background:#fe2c55;color:#fff;border:0;padding:14px;b
 
 <script>
 const db=supabase.createClient("https://ywrgqtmkycvktzootxkb.supabase.co","sb_publishable_h9j0WRlwNCTmtpg0_q86XA_cfPZ5kid");
-let me="",myProfile=null,loginMode=false,currentPost="",chatWith="",recorder,chunks=[],viewed=new Set(),liked=new Set(),saved=new Set(),selectedSound="",selectedSoundLabel="";
-let camStream=null,facing="user",camFilter="none",camSticker="",capturedFile=null,camRecorder=null,camChunks=[],drawTimer=null,liveMode=false;
-let feedMode="foryou",profileTab="videos",avatarMap={},profileMap={},installPrompt=null,duetStream=null,duetRecorder=null,duetChunks=[],duetTimer=null,dmRecorder=null,dmChunks=[];
+let me="",myProfile=null,loginMode=false,currentPost="",chatWith="",liked=new Set(),viewed=new Set();
+let avatarMap={},selectedSound="",capturedFile=null,camStream=null,facing="user",camFilter="none",effectDraw=[],camRecorder=null,camChunks=[],drawTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
-const verifiedList=["kelvin","kelvick","kelvin_favour"];
-const badge=u=>verifiedList.includes(u)?' <span class="verified">✔️</span>':"";
-let coins=Number(localStorage.getItem("kelvickCoins")||1000);
-try{
- const manifest={name:"KELVICK",short_name:"KELVICK",start_url:location.href,display:"standalone",background_color:"#000000",theme_color:"#000000",icons:[]};
- const link=document.createElement("link");link.rel="manifest";
- link.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/json"}));
- document.head.appendChild(link);
-}catch(e){}
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});
-async function installApp(){
- if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}
- else alert("Tap browser ⋮ menu, then Add to Home screen 📲");
-}
-function avatarHTML(u,size){
- const url=avatarMap[u];
- if(url)return `<img class="avatar" src="${esc(url)}" style="${size?`width:${size}px;height:${size}px`:""}">`;
- return `<div class="avatar" style="${size?`width:${size}px;height:${size}px`:""}">${u==="kelvick_bot"?"🤖":(u||"?")[0].toUpperCase()}</div>`;
-}
-async function loadAvatarMap(){
- const {data}=await db.from("profiles").select("*");
- avatarMap={};profileMap={};
- (data||[]).forEach(p=>{profileMap[p.username]=p;if(p.avatar_url)avatarMap[p.username]=p.avatar_url;});
-}
 function switchAuth(){loginMode=!loginMode;$("username").style.display=loginMode?"none":"block";
 $("authTitle").textContent=loginMode?"Welcome back":"Create your account";
 $("authBtn").textContent=loginMode?"Login":"Sign Up";
@@ -290,46 +184,410 @@ async function authAction(){
  $("authMsg").textContent="Wait small...";
  let email=$("email").value.trim(),pass=$("password").value;
  if(loginMode){
-  const {data,error}=await db.auth.signInWithPassword({email,password:pass});
-  if(error){$("authMsg").textContent=error.message;return;}
-  enter(data.user);
+  const r=await db.auth.signInWithPassword({email:email,password:pass});
+  if(r.error){$("authMsg").textContent=r.error.message;return;}
+  enter(r.data.user);
  }else{
   let name=$("username").value.trim().replaceAll(" ","_").toLowerCase();
   if(!name){$("authMsg").textContent="Write username first";return;}
-  const {data,error}=await db.auth.signUp({email,password:pass});
-  if(error){$("authMsg").textContent=error.message;return;}
-  if(data.user)await db.from("profiles").insert({id:data.user.id,username:name,email});
-  if(data.session)enter(data.user);
+  const r=await db.auth.signUp({email:email,password:pass});
+  if(r.error){$("authMsg").textContent=r.error.message;return;}
+  if(r.data.user)await db.from("profiles").insert({id:r.data.user.id,username:name,email:email});
+  if(r.data.session)enter(r.data.user);
   else $("authMsg").textContent="Account don create, now Login";
  }
 }
 async function enter(user){
- const {data}=await db.from("profiles").select("*").eq("id",user.id).single();
- myProfile=data;me=data?data.username:user.email.split("@")[0];
+ const r=await db.from("profiles").select("*").eq("id",user.id).single();
+ myProfile=r.data;me=r.data?r.data.username:user.email.split("@")[0];
  await loadAvatarMap();
- const {data:myLikes}=await db.from("likes").select("post_name").eq("username",me);
- liked=new Set((myLikes||[]).map(x=>x.post_name));
- const {data:mySaves}=await db.from("saves").select("post_name").eq("username",me);
- saved=new Set((mySaves||[]).map(x=>x.post_name));
- $("auth").style.display="none";$("app").style.display="block";$("nav").style.display="flex";$("bell").style.display="block";
- presence();setInterval(presence,30000);
- loadFeed();loadStories();loadUsers();loadContacts();loadProfile();loadBadge();
+ const l=await db.from("likes").select("post_name").eq("username",me);
+ liked=new Set((l.data||[]).map(x=>x.post_name));
+ $("auth").style.display="none";$("app").style.display="block";
+ $("nav").style.display="flex";$("bell").style.display="block";
+ loadFeed();loadUsers();loadContacts();loadProfile();loadBadge();
 }
-async function presence(){if(me)await db.from("profiles").update({last_seen:new Date().toISOString()}).eq("username",me);}
 async function logout(){await db.auth.signOut();location.reload();}
-db.auth.getSession().then(({data})=>{if(data.session)enter(data.session.user);});
-async function notify(receiver,type,text,post_name){
+db.auth.getSession().then(function(r){if(r.data.session)enter(r.data.session.user);});
+async function loadAvatarMap(){
+ const r=await db.from("profiles").select("*");avatarMap={};
+ (r.data||[]).forEach(function(p){if(p.avatar_url)avatarMap[p.username]=p.avatar_url;});
+}
+function avatarHTML(u){
+ if(avatarMap[u])return '<img class="avatar" src="'+esc(avatarMap[u])+'">';
+ return '<div class="avatar">'+(u==="kelvick_bot"?"🤖":esc((u||"?")[0].toUpperCase()))+'</div>';
+}
+function showPage(id){
+ if(id!=="cameraPage")stopCamera();
+ document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active");});
+ $(id).classList.add("active");
+ $("bell").style.display=(id==="home")?"block":"none";
+ if(id!=="home")document.querySelectorAll("#feed video,#feed .postSound").forEach(function(v){v.pause();});
+ if(id==="profile")loadProfile();
+ if(id==="discover")loadUsers();
+ if(id==="chat"&&!chatWith)loadContacts();
+ if(id==="notifications")loadNotifications();
+ if(id==="sounds"&&!$("soundList").innerHTML)loadSounds();
+ if(id==="settings"&&myProfile){$("bioInput").value=myProfile.bio||"";$("privateAccount").checked=!!myProfile.is_private;}
+}
+async function notify(receiver,type,text,post){
  if(!receiver||receiver===me)return;
- await db.from("notifications").insert({receiver,sender:me,type,text,post_name:post_name||null});
+ await db.from("notifications").insert({receiver:receiver,sender:me,type:type,text:text,post_name:post||null});
 }
 async function loadBadge(){
  if(!me)return;
- const {count}=await db.from("notifications").select("*",{count:"exact",head:true}).eq("receiver",me).eq("is_read",false);
- $("badge").style.display=count?"flex":"none";$("badge").textContent=count||"";
+ const r=await db.from("notifications").select("*",{count:"exact",head:true}).eq("receiver",me).eq("is_read",false);
+ $("badge").style.display=r.count?"flex":"none";$("badge").textContent=r.count||"";
 }
 setInterval(loadBadge,5000);
 async function loadNotifications(){
  await loadAvatarMap();
- const {data}=await db.from("notifications").select("*").eq("receiver",me).order("created_at",{ascending:false}).limit(100);
- $("notifList").innerHTML=(data&&data.length)?data.map(n=>
- `<div class="notif ${n.is_read?"":"unread"}" onclick="open
+ const r=await db.from("notifications").select("*").eq("receiver",me).order("created_at",{ascending:false}).limit(100);
+ $("notifList").innerHTML=(r.data&&r.data.length)?r.data.map(function(n){
+  return '<div class="notif">'+avatarHTML(n.sender)+'<div><b>@'+esc(n.sender)+'</b> '+esc(n.text)+'</div></div>';
+ }).join(""):"No notification yet 🔔";
+ await db.from("notifications").update({is_read:true}).eq("receiver",me).eq("is_read",false);
+ setTimeout(loadBadge,500);
+}
+async function getFiles(){
+ const r=await db.storage.from("media").list("",{limit:1000,sortBy:{column:"created_at",order:"desc"}});
+ return (r.data||[]).filter(function(f){return f.name!==".emptyFolderPlaceholder";});
+}
+function ownerOf(n){return n.includes("__")?n.split("__")[0]:"kelvin";}
+function isPrivate(n){return n.includes("__private__");}
+function urlOf(n){return db.storage.from("media").getPublicUrl(n).data.publicUrl;}
+async function countRows(t,c,v){const r=await db.from(t).select("*",{count:"exact",head:true}).eq(c,v);return r.count||0;}
+function encodeSound(n){return btoa(unescape(encodeURIComponent(n))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");}
+function soundOf(n){
+ if(!n.includes("__snd__"))return "";
+ try{let c=n.split("__snd__")[1].replace(/\.[^.]+$/,"").replaceAll("-","+").replaceAll("_","/");
+ while(c.length%4)c+="=";return decodeURIComponent(escape(atob(c)));}catch(e){return "";}
+}
+async function postHTML(f,first){
+ const owner=ownerOf(f.name),url=urlOf(f.name),snd=soundOf(f.name);
+ let sndUrl="",sndLabel="";
+ if(snd.startsWith("url:")){const p=snd.slice(4).split("|");sndUrl=p[0];sndLabel=p.slice(1).join("|");}
+ else if(snd){sndUrl=urlOf(snd);sndLabel="Sound by @"+ownerOf(snd);}
+ const vals=await Promise.all([countRows("likes","post_name",f.name),countRows("comments","post_name",f.name),countRows("views","post_name",f.name),countRows("follows","following",owner)]);
+ let media;
+ if(/\.(mp4|mov|webm)$/i.test(f.name)&&!f.name.includes("sound-"))media='<video src="'+url+'" loop playsinline preload="'+(first?"auto":"metadata")+'"></video>';
+ else if(/\.(mp3|wav|m4a|ogg)$/i.test(f.name)||f.name.includes("sound-"))media='<div style="font-size:80px;text-align:center">🎵<br><audio src="'+url+'" controls></audio></div>';
+ else media='<img src="'+url+'">';
+ return media+(sndUrl?'<audio class="postSound" src="'+esc(sndUrl)+'" loop></audio>':"")+
+ '<div class="owner"><b>@'+owner+'</b> '+(isPrivate(f.name)?"🔒":"")+' • <span class="followerCount">'+vals[3]+'</span> followers<br>'+
+ (sndLabel?"🎵 "+esc(sndLabel)+"<br>":"")+
+ (owner!==me?'<button onclick="followUser(this,\''+owner+'\')">Follow</button>':"")+'</div>'+
+ '<div class="side">'+
+ '<button onclick="likePost(this,\''+f.name+'\')">'+(liked.has(f.name)?"❤️":"🤍")+'<span class="likeCount">'+vals[0]+'</span></button>'+
+ '<button onclick="openComments(\''+f.name+'\')">💬<span class="commentCount">'+vals[1]+'</span></button>'+
+ '<button>👁️<span class="viewCount">'+vals[2]+'</span></button>'+
+ '<button onclick="sharePost(\''+url+'\')">↗️<span>Share</span></button></div>';
+}
+async function loadFeed(){
+ let files=await getFiles();
+ files=files.filter(function(f){return !f.name.startsWith("story__")&&!f.name.startsWith("dm__")&&!f.name.startsWith("dp__");});
+ files=files.filter(function(f){return !isPrivate(f.name)||ownerOf(f.name)===me;});
+ $("feed").innerHTML=files.length?"":"<div class='box'>No post yet. Tap + post first 🔥</div>";
+ const htmls=await Promise.all(files.map(function(f,i){return postHTML(f,i<2);}));
+ files.forEach(function(f,i){
+  const d=document.createElement("div");d.className="post";d.dataset.name=f.name;d.innerHTML=htmls[i];
+  d.onclick=function(e){if(e.target.tagName==="VIDEO"){e.target.paused?e.target.play():e.target.pause();}};
+  $("feed").appendChild(d);
+ });
+}
+setInterval(function(){
+ document.querySelectorAll("#feed .post").forEach(function(p){
+  const r=p.getBoundingClientRect(),v=p.querySelector("video"),a=p.querySelector(".postSound");
+  const visible=r.top<innerHeight/2&&r.bottom>innerHeight/2;
+  if(visible&&$("home").classList.contains("active")){
+   if(v&&v.paused){v.muted=!!a;v.play().catch(function(){v.muted=true;v.play().catch(function(){});});}
+   if(a&&a.paused)a.play().catch(function(){});
+   if(me&&!viewed.has(p.dataset.name)){viewed.add(p.dataset.name);db.from("views").insert({post_name:p.dataset.name,username:me});}
+  }else{if(v)v.pause();if(a)a.pause();}
+ });
+},300);
+async function likePost(btn,name){
+ const span=btn.querySelector(".likeCount"),was=liked.has(name);
+ if(was){liked.delete(name);span.textContent=Math.max(0,+span.textContent-1);}
+ else{liked.add(name);span.textContent=+span.textContent+1;}
+ btn.firstChild.textContent=was?"🤍":"❤️";
+ if(was)await db.from("likes").delete().eq("post_name",name).eq("username",me);
+ else{await db.from("likes").insert({post_name:name,username:me});notify(ownerOf(name),"like","liked your post ❤️",name);}
+}
+async function followUser(btn,owner){
+ const r=await db.from("follows").select("*").eq("follower",me).eq("following",owner);
+ const following=r.data.length>0;
+ if(following)await db.from("follows").delete().eq("follower",me).eq("following",owner);
+ else{await db.from("follows").insert({follower:me,following:owner});notify(owner,"follow","started following you 👤",null);}
+ btn.textContent=following?"Follow":"Following";
+}
+function sharePost(url){if(navigator.share)navigator.share({title:"KELVICK",url:url});else{navigator.clipboard.writeText(url);alert("Link copied 🔥");}}
+async function openComments(name){
+ currentPost=name;$("commentSheet").style.display="block";
+ const r=await db.from("comments").select("*").eq("post_name",name).order("created_at");
+ $("commentList").innerHTML=r.data.length?r.data.map(function(c){return '<p style="margin:10px 0"><b>@'+esc(c.username)+'</b> '+esc(c.text)+'</p>';}).join(""):"No comment yet";
+}
+async function sendComment(){
+ const text=$("commentText").value.trim();if(!text)return;
+ await db.from("comments").insert({post_name:currentPost,username:me,text:text});
+ notify(ownerOf(currentPost),"comment","commented: "+text+" 💬",currentPost);
+ $("commentText").value="";openComments(currentPost);
+}
+async function loadUsers(){
+ await loadAvatarMap();
+ const q=$("search").value.trim().toLowerCase();
+ const r=await db.from("profiles").select("*").order("created_at");
+ $("users").innerHTML=(r.data||[]).filter(function(u){return u.username.includes(q);}).map(function(u){
+  return '<div class="user"><div style="display:flex;gap:10px;align-items:center">'+avatarHTML(u.username)+'<b>@'+u.username+'</b></div>'+
+  (u.username!==me?'<button onclick="followUser(this,\''+u.username+'\')">Follow / Unfollow</button>':"<span>Na you</span>")+'</div>';
+ }).join("")||"No user yet";
+}
+function previewFile(){
+ const f=$("file").files[0];if(!f)return;capturedFile=null;
+ const url=URL.createObjectURL(f);
+ $("preview").innerHTML=f.type.startsWith("video")?'<video src="'+url+'" controls style="width:100%;max-height:55vh"></video>':
+ f.type.startsWith("image")?'<img src="'+url+'" style="width:100%;max-height:55vh;object-fit:cover">':"🎵 Audio don choose";
+}
+async function sendFile(file,name){
+ $("postMsg").textContent="Uploading... no close am";
+ const full=me+"__"+name;
+ const r=await db.storage.from("media").upload(full,file);
+ if(r.error){$("postMsg").textContent="Error: "+r.error.message;return;}
+ const cap=$("captionInput").value.trim();
+ if(cap)await db.from("captions").insert({post_name:full,caption:cap});
+ $("postMsg").textContent="Post don go live 🔥";
+ selectedSound="";capturedFile=null;$("chosenSound").textContent="";$("captionInput").value="";$("preview").innerHTML="";
+ loadFeed();showPage("home");
+}
+function upload(){
+ const file=$("file").files[0]||capturedFile;
+ if(!file){$("postMsg").textContent="Choose video, picture, or snap camera first";return;}
+ const clean=file.name.replaceAll(" ","_");
+ if(selectedSound&&(file.type.startsWith("video")||file.type.startsWith("image"))){
+  const ext=clean.includes(".")?"."+clean.split(".").pop():"";
+  sendFile(file,Date.now()+"-post__snd__"+encodeSound(selectedSound)+ext);
+ }else sendFile(file,Date.now()+"-"+clean);
+}
+const effects=[
+ ["🚫","Normal","none","",[]],
+ ["🐶","Dog","saturate(1.2)","🐶",[["👂",.28,.2,.22],["👂",.72,.2,.22],["🐽",.5,.42,.2],["👅",.5,.58,.2]]],
+ ["🐱","Cat","brightness(1.1)","🐱",[["🐱",.5,.2,.3],["🐽",.5,.45,.14]]],
+ ["🤡","Clown","saturate(1.8)","🤡",[["🤡",.5,.2,.34],["🔴",.5,.45,.16]]],
+ ["🐷","Pig","saturate(1.3) brightness(1.1)","🐷",[["🐷",.5,.22,.32],["🐽",.5,.46,.22]]],
+ ["😈","Devil","saturate(1.7)","😈",[["😈",.5,.2,.34]]],
+ ["😇","Angel","brightness(1.25)","😇",[["😇",.5,.18,.34]]],
+ ["😎","Cool","contrast(1.15)","😎",[["😎",.5,.38,.34]]],
+ ["🌸","Flower","brightness(1.15) saturate(1.35)","🌸🌼🌸",[["🌸",.32,.18,.2],["🌼",.5,.14,.2],["🌸",.68,.18,.2]]],
+ ["👑","King","sepia(.25) saturate(1.4)","👑",[["👑",.5,.16,.36]]],
+ ["🔥","Fire","sepia(.5) saturate(1.9)","🔥",[["🔥",.25,.18,.24],["🔥",.5,.12,.28],["🔥",.75,.18,.24]]],
+ ["👽","Alien","hue-rotate(75deg) saturate(1.8)","👽",[["👽",.5,.2,.36]]],
+ ["👀","Big Eyes","contrast(1.1)","👀",[["👀",.5,.38,.4]]],
+ ["👄","Big Mouth","saturate(1.5)","👄",[["👄",.5,.56,.36]]],
+ ["🐸","Frog","hue-rotate(45deg)","🐸",[["🐸",.5,.2,.34]]],
+ ["🤖","Robot","grayscale(.5) contrast(1.3)","🤖",[["🤖",.5,.2,.34]]]
+];
+function buildEffects(){
+ $("effectRow").innerHTML=effects.map(function(e,i){
+  return '<button class="'+(i===0?"active":"")+'" onclick="setEffect(this,'+i+')">'+
+  '<span style="display:flex;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#fe2c55,#25f4ee);align-items:center;justify-content:center;font-size:28px;margin:0 auto 4px">'+e[0]+'</span>'+e[1]+'</button>';
+ }).join("");
+}
+function setEffect(btn,i){
+ const e=effects[i];camFilter=e[2];effectDraw=e[4];
+ $("camVideo").style.filter=e[2];$("camSticker").textContent=e[3];
+ document.querySelectorAll("#effectRow button").forEach(function(b){b.classList.remove("active");});
+ btn.classList.add("active");
+}
+function setFilter(btn,f){
+ camFilter=f;$("camVideo").style.filter=f;
+ btn.parentElement.querySelectorAll("button").forEach(function(b){b.classList.remove("active");});
+ btn.classList.add("active");
+}
+async function openCamera(){
+ showPage("cameraPage");buildEffects();
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});}
+ catch(e){
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});}
+  catch(e2){$("camMsg").textContent="Allow camera permission";return;}
+ }
+ $("camVideo").srcObject=camStream;
+ $("camVideo").style.transform=facing==="user"?"scaleX(-1)":"none";
+}
+function stopCamera(){
+ if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
+ if(drawTimer){clearInterval(drawTimer);drawTimer=null;}
+}
+function closeCamera(){stopCamera();showPage("postPage");}
+function switchCamera(){facing=facing==="user"?"environment":"user";stopCamera();openCamera();}
+function drawCam(){
+ const v=$("camVideo"),c=$("camCanvas");
+ c.width=v.videoWidth||720;c.height=v.videoHeight||1280;
+ const x=c.getContext("2d");x.filter=camFilter;
+ if(facing==="user"){x.translate(c.width,0);x.scale(-1,1);}
+ x.drawImage(v,0,0,c.width,c.height);
+ x.setTransform(1,0,0,1,0,0);x.filter="none";x.textAlign="center";
+ effectDraw.forEach(function(d){x.font=Math.round(c.width*d[3])+"px Arial";x.fillText(d[0],c.width*d[1],c.height*d[2]);});
+ return c;
+}
+function snapPhoto(){
+ if(!camStream)return;
+ drawCam().toBlob(function(blob){
+  capturedFile=new File([blob],"kelvick-photo.jpg",{type:"image/jpeg"});
+  $("file").value="";
+  $("preview").innerHTML='<img src="'+URL.createObjectURL(blob)+'" style="width:100%;max-height:55vh;object-fit:cover">';
+  $("postMsg").textContent="Photo don snap 📸 Tap Post am";
+  closeCamera();
+ },"image/jpeg",.92);
+}
+function recordCamera(){
+ if(camRecorder&&camRecorder.state==="recording"){camRecorder.stop();return;}
+ if(!camStream)return;
+ const canvas=drawCam();drawTimer=setInterval(drawCam,33);
+ const stream=canvas.captureStream(30);
+ camStream.getAudioTracks().forEach(function(t){stream.addTrack(t);});
+ camChunks=[];camRecorder=new MediaRecorder(stream);
+ camRecorder.ondataavailable=function(e){camChunks.push(e.data);};
+ camRecorder.onstop=function(){
+  clearInterval(drawTimer);
+  const blob=new Blob(camChunks,{type:"video/webm"});
+  capturedFile=new File([blob],"kelvick-video.webm",{type:"video/webm"});
+  $("file").value="";
+  $("preview").innerHTML='<video src="'+URL.createObjectURL(blob)+'" controls style="width:100%;max-height:55vh"></video>';
+  $("postMsg").textContent="Video don record 🎥 Tap Post am";
+  $("camRecBtn").textContent="⏺️";closeCamera();
+ };
+ camRecorder.start();$("camRecBtn").textContent="⏹️";$("camMsg").textContent="Recording... tap ⏹️ finish";
+}
+async function loadSounds(){
+ let files=(await getFiles()).filter(function(f){return /\.(mp3|wav|m4a|ogg|webm)$/i.test(f.name);});
+ $("soundList").innerHTML="<h3 style='margin:16px 0'>KELVICK sounds</h3>"+
+ (files.length?files.map(function(f){
+  return '<div class="sound"><div style="font-size:34px">🎵</div><div style="flex:1"><b>@'+ownerOf(f.name)+'</b><br><audio src="'+urlOf(f.name)+'" controls style="width:100%"></audio></div>'+
+  '<button onclick="useSound(\''+f.name+'\',\'@'+ownerOf(f.name)+' sound\')">Use</button></div>';
+ }).join(""):"<p style='color:#aaa'>Search song for top 🎵</p>");
+}
+async function searchSounds(){
+ const q=$("soundSearch").value.trim();if(!q){loadSounds();return;}
+ $("soundList").innerHTML="Searching 🎵...";
+ try{
+  const res=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&entity=song&limit=25");
+  const data=await res.json();
+  const songs=(data.results||[]).filter(function(s){return s.previewUrl;});
+  $("soundList").innerHTML=songs.length?songs.map(function(s){
+   return '<div class="sound"><img src="'+(s.artworkUrl100||"")+'"><div style="flex:1"><b>'+esc(s.trackName)+'</b><br><span style="color:#aaa">'+esc(s.artistName)+'</span><br><audio src="'+s.previewUrl+'" controls style="width:100%"></audio></div>'+
+   '<button data-url="'+esc(s.previewUrl)+'" data-label="'+esc(s.trackName+" - "+s.artistName)+'" onclick="useExternalSound(this)">Use</button></div>';
+  }).join(""):"No song found";
+ }catch(e){$("soundList").innerHTML="Search no work, check internet";}
+}
+function useSound(name,label){selectedSound=name;$("chosenSound").textContent="🎵 Sound: "+label;showPage("postPage");}
+function useExternalSound(btn){selectedSound="url:"+btn.dataset.url+"|"+btn.dataset.label;$("chosenSound").textContent="🎵 Sound: "+btn.dataset.label;showPage("postPage");}
+async function loadContacts(){
+ await loadAvatarMap();
+ const q=($("chatSearch").value||"").trim().toLowerCase();
+ const r=await db.from("profiles").select("*").order("username");
+ let html='<div class="contact" onclick="openDM(\'kelvick_bot\')"><div class="avatar">🤖</div><div><b>KELVICK Bot ✔️</b><br><span style="color:#31d158">online</span></div></div>';
+ html+=(r.data||[]).filter(function(u){return u.username!==me&&u.username.includes(q);}).map(function(u){
+  return '<div class="contact" onclick="openDM(\''+u.username+'\')">'+avatarHTML(u.username)+'<div><b>@'+u.username+'</b><br><span style="color:#aaa">Tap to chat</span></div></div>';
+ }).join("");
+ $("contacts").innerHTML=html;
+}
+function openDM(u){
+ chatWith=u;$("chatHome").style.display="none";$("dm").style.display="block";
+ $("dmName").textContent=u==="kelvick_bot"?"KELVICK Bot ✔️":"@"+u;
+ $("dmAvatar").innerHTML=avatarHTML(u);
+ if(u==="kelvick_bot")$("chatBox").innerHTML='<div class="bubble theirs">Welcome to KELVICK 🤖 Ask me: post, sound, camera, live, story, coins</div>';
+ else loadDM();
+}
+function backChat(){chatWith="";$("dm").style.display="none";$("chatHome").style.display="block";loadContacts();}
+async function loadDM(){
+ if(!chatWith||chatWith==="kelvick_bot")return;
+ const r=await db.from("messages").select("*")
+ .or("and(username.eq."+me+",receiver.eq."+chatWith+"),and(username.eq."+chatWith+",receiver.eq."+me+")")
+ .order("created_at").limit(500);
+ $("chatBox").innerHTML=(r.data||[]).map(function(m){
+  return '<div class="bubble '+(m.username===me?"mine":"theirs")+'">'+esc(m.text)+'</div>';
+ }).join("")||"<p style='text-align:center;color:#aaa'>Say hello 👋</p>";
+ $("chatBox").scrollTop=$("chatBox").scrollHeight;
+}
+function botReply(t){
+ t=t.toLowerCase();
+ if(t.includes("sound")||t.includes("song"))return "Tap + → 🎵 Sounds, search song, tap Use 🎵";
+ if(t.includes("camera")||t.includes("filter"))return "Tap + → 📸 Camera, choose funny face 🐶🤡";
+ if(t.includes("post"))return "Tap + choose Camera or Gallery, tap Post am 🔥";
+ return "I hear you 🤖 Ask me about post, sound or camera.";
+}
+async function sendChat(){
+ const text=$("chatText").value.trim();if(!text||!chatWith)return;
+ $("chatText").value="";
+ if(chatWith==="kelvick_bot"){
+  $("chatBox").innerHTML+='<div class="bubble mine">'+esc(text)+'</div>';
+  setTimeout(function(){$("chatBox").innerHTML+='<div class="bubble theirs">'+botReply(text)+'</div>';},600);
+  return;
+ }
+ await db.from("messages").insert({username:me,receiver:chatWith,text:text});
+ notify(chatWith,"message","sent you a message 💬",null);
+ loadDM();
+}
+setInterval(function(){if(chatWith&&$("chat").classList.contains("active"))loadDM();},3000);
+async function uploadDP(){
+ const f=$("dpFile").files[0];if(!f)return;
+ const name="dp__"+me+"__"+Date.now()+"-"+f.name.replaceAll(" ","_");
+ const r=await db.storage.from("media").upload(name,f);
+ if(r.error){alert(r.error.message);return;}
+ const url=urlOf(name);
+ const r2=await db.from("profiles").update({avatar_url:url}).eq("username",me);
+ if(r2.error){alert(r2.error.message);return;}
+ if(myProfile)myProfile.avatar_url=url;avatarMap[me]=url;
+ alert("DP don set 📸");loadProfile();
+}
+function gridItem(name){
+ const url=urlOf(name);
+ let media;
+ if(/\.(mp4|mov|webm)$/i.test(name)&&!name.includes("sound-"))media='<video src="'+url+'" muted playsinline preload="metadata"></video>';
+ else if(/\.(mp3|wav|m4a|ogg)$/i.test(name)||name.includes("sound-"))media='<div style="height:150px;display:flex;align-items:center;justify-content:center;font-size:45px">🎵</div>';
+ else media='<img src="'+url+'">';
+ return '<div class="gridItem" onclick="openViewer(\''+name+'\')">'+media+'</div>';
+}
+async function openViewer(name){
+ $("viewer").style.display="block";
+ $("viewer").innerHTML='<button class="topBtn" style="left:12px" onclick="closeViewer()">‹</button>'+
+ (ownerOf(name)===me?'<button class="topBtn" style="right:12px" onclick="deletePost(\''+name+'\')">🗑️</button>':"")+
+ '<div class="post" data-name="'+name+'">'+await postHTML({name:name},true)+'</div>';
+ const v=$("viewer").querySelector("video"),a=$("viewer").querySelector(".postSound");
+ if(v){v.muted=!!a;v.play().catch(function(){v.muted=true;v.play().catch(function(){});});}
+ if(a)a.play().catch(function(){});
+}
+function closeViewer(){$("viewer").style.display="none";$("viewer").innerHTML="";}
+async function deletePost(name){
+ if(!confirm("Delete this post?"))return;
+ const r=await db.storage.from("media").remove([name]);
+ if(r.error){alert(r.error.message);return;}
+ closeViewer();loadFeed();loadProfile();
+}
+async function loadProfile(){
+ if(!me)return;await loadAvatarMap();
+ $("profileName").textContent="@"+me;
+ $("myDP").innerHTML=avatarMap[me]?'<img class="dpBig" src="'+esc(avatarMap[me])+'">':'<div class="dpBig">'+esc(me[0].toUpperCase())+'</div>';
+ if(myProfile)$("profileBio").textContent=myProfile.bio||"";
+ const files=(await getFiles()).filter(function(f){return ownerOf(f.name)===me&&!f.name.startsWith("dp__")&&!f.name.startsWith("dm__")&&!f.name.startsWith("story__");});
+ const vals=await Promise.all([countRows("follows","following",me),countRows("follows","follower",me),
+ Promise.all(files.map(function(f){return countRows("likes","post_name",f.name);})),
+ Promise.all(files.map(function(f){return countRows("views","post_name",f.name);}))]);
+ $("followersCount").textContent=vals[0];$("followingCount").textContent=vals[1];
+ $("likesCount").textContent=vals[2].reduce(function(a,b){return a+b;},0);
+ $("viewsCount").textContent=vals[3].reduce(function(a,b){return a+b;},0);
+ $("myGrid").innerHTML=files.map(function(f){return gridItem(f.name);}).join("");
+}
+async function saveBio(){
+ const bio=$("bioInput").value.trim();
+ const r=await db.from("profiles").update({bio:bio}).eq("username",me);
+ if(!r.error&&myProfile)myProfile.bio=bio;
+ $("settingsMsg").textContent=r.error?r.error.message:"Bio don save 🔥";
+}
+async function savePrivate(){
+ const val=$("privateAccount").checked;
+ const r=await db.from("profiles").update({is_private:val}).eq("username",me);
+ if(!r.error&&myProfile)myProfile.is_private=val;
+ $("settingsMsg").textContent=r.error?r.error.message:"Private account "+(val?"don on 🔒":"don off 🌍");
+}
+</script></body></html>
