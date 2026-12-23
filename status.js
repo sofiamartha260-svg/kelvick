@@ -1,4 +1,13 @@
 (function(){
+function load(){
+let list=[];
+try{list=JSON.parse(localStorage.getItem('kelvick_statuses')||'[]');}catch(e){}
+let old=localStorage.getItem('kelvick_status');
+if(old&&!list.length)list=[{img:old,time:Date.now()}];
+list=list.filter(s=>Date.now()-s.time<86400000);
+localStorage.setItem('kelvick_statuses',JSON.stringify(list));
+return list;
+}
 let wrap=document.createElement('div');
 wrap.style.cssText='position:fixed;right:14px;bottom:310px;z-index:9999;width:56px;height:66px;text-align:center';
 let circle=document.createElement('div');
@@ -20,25 +29,33 @@ im.onload=function(){
 let c=document.createElement('canvas');c.width=600;c.height=600;
 let x=c.getContext('2d');let s=Math.min(im.width,im.height);
 x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,600,600);
-localStorage.setItem('kelvick_status',c.toDataURL('image/jpeg',0.8));
+let list=load();
+list.push({img:c.toDataURL('image/jpeg',0.8),time:Date.now()});
+localStorage.setItem('kelvick_statuses',JSON.stringify(list));
 show();
 };
 im.src=URL.createObjectURL(f);
 };
 function show(){
-let saved=localStorage.getItem('kelvick_status');
-if(!saved)return;
-circle.innerHTML='<img src="'+saved+'" style="width:100%;height:100%;object-fit:cover">';
+let list=load();
+if(!list.length){circle.textContent='E';return;}
+circle.innerHTML='<img src="'+list[list.length-1].img+'" style="width:100%;height:100%;object-fit:cover">';
 circle.style.border='3px solid #a855f7';
 }
 circle.onclick=function(){
-let saved=localStorage.getItem('kelvick_status');
-if(!saved){input.click();return;}
+let list=load();
+if(!list.length){input.click();return;}
+let i=0;
 let view=document.createElement('div');
 view.style.cssText='position:fixed;inset:0;z-index:10000;background:#000;display:flex;align-items:center;justify-content:center';
-view.innerHTML='<img src="'+saved+'" style="max-width:100%;max-height:100%">';
-view.onclick=function(){view.remove();};
 document.body.appendChild(view);
+function render(){
+let bars=list.map((s,n)=>'<div style="flex:1;height:3px;background:'+(n<=i?'#fff':'#555')+';border-radius:2px"></div>').join('');
+view.innerHTML='<div style="position:absolute;top:14px;left:12px;right:12px;display:flex;gap:4px">'+bars+'</div><img src="'+list[i].img+'" style="max-width:100%;max-height:100%">';
+}
+render();
+view.onclick=function(){i++;if(i>=list.length)view.remove();else render();};
 };
 show();
+setInterval(show,60000);
 })();
