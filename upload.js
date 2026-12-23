@@ -35,3 +35,4 @@ window.open('https://wa.me/?text='+encodeURIComponent('Watch my Kelvick video: '
 };
 };
 })();
+setInterval(function(){let home=[...document.querySelectorAll('*')].some(e=>e.children.length==0&&e.textContent.trim()=='For You'&&e.offsetParent!==null);let c=document.getElementById('closeUpload');if(c&&c.parentElement)c.parentElement.style.display=home?'':'none';document.querySelectorAll('body>*').forEach(el=>{let s=getComputedStyle(el),r=el.getBoundingClientRect();if(s.position=='fixed'&&r.width>=35&&r.width<=75&&r.height>=35&&r.height<=75&&(r.top<140||r.left>innerWidth-90))el.style.display=home?'':'none';});},300);
