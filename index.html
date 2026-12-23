@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelvick</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff}
+#feed{height:calc(100vh - 70px);overflow-y:auto;scroll-snap-type:y mandatory}
+.post{position:relative;height:calc(100vh - 70px);scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#222,#000)}
+.post img,.post video{width:100%;height:100%;object-fit:cover}
+.post audio{width:80%}
+.big{font-size:90px}
+.side{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:14px;text-align:center;z-index:5}
+.side button{background:none;border:0;color:#fff;font-size:30px}
+.side span{font-size:12px;display:block}
+.owner{position:absolute;left:12px;bottom:25px;z-index:5;text-shadow:1px 1px 3px #000}
+.owner button{background:red;color:#fff;border:0;padding:6px 12px;border-radius:6px;font-weight:bold}
+#bar{height:70px;display:flex;gap:6px;align-items:center;padding:8px;background:#111}
+#bar input{flex:1;color:#fff;min-width:0}
+#bar button{background:red;color:#fff;border:0;padding:11px;border-radius:8px;font-weight:bold}
+#rec{background:#333!important}
+#msg{position:fixed;top:10px;left:10px;background:#000a;padding:8px;border-radius:8px;z-index:9}
+</style></head><body>
+<div id="msg">Loading...</div><div id="feed"></div>
+<div id="bar">
+<input type="file" id="file" accept="image/*,video/*,audio/*">
+<button id="rec" onclick="record()">🎤</button>
+<button onclick="upload()">+ Upload</button>
+</div>
+<script>
+const db=supabase.createClient("https://ywrgqtmkycvktzootxkb.supabase.co","sb_publishable_h9j0WRlwNCTmtpg0_q86XA_cfPZ5kid");
+const feed=document.getElementById("feed"),msg=document.getElementById("msg");
+let me=localStorage.getItem("username");
+if(!me){me=prompt("Choose your username")||"kelvin";me=me.replaceAll(" ","_");localStorage.setItem("username",me);}
+let recorder,chunks=[];
+async function count(table,col,val){
+ const {count}=await db.from(table).select("*",{count:"exact",head:true}).eq(col,val);
+ return count||0;
+}
+async function load(){
+ const {data,error}=await db.storage.from("media").list("",{sortBy:{column:"created_at",order:"desc"}});
+ if(error){msg.textContent="Error: "+error.message;return;}
+ feed.innerHTML="";
+ for(const f of data.filter(x=>x.name!==".emptyFolderPlaceholder")){
+  const url=db.storage.from("media").getPublicUrl(f.name).data.publicUrl;
+  const owner=f.name.includes("__")?f.name.split("__")[0]:"kelvin";
+  const likes=await count("likes","post_name",f.name);
+  const comments=await count("comments","post_name",f.name);
+  const followers=await count("follows","following",owner);
+  const d=document.createElement("div");d.className="post";
+  let media="";
+  if(/\.(mp4|mov)$/i.test(f.name)) media=`<video src="${url}" controls loop playsinline></video>`;
+  else if(/\.(mp3|wav|m4a|ogg|webm)$/i.test(f.name)) media=`<div class="big">🎵</div><audio src="${url}" controls></audio>`;
+  else media=`<img src="${url}">`;
+  d.innerHTML=media+`
+  <div class="owner"><b>@${owner}</b> • ${followers} followers<br><br>
+  <button onclick="followUser('${owner}')">Follow</button></div>
+  <div class="side">
+   <button onclick="likePost('${f.name}')">❤️<span>${likes}</span></button>
+   <button onclick="commentPost('${f.name}')">💬<span>${comments}</span></button>
+   <button onclick="sharePost('${url}')">↗️<span>Share</span></button>
+  </div>`;
+  feed.appendChild(d);
+ }
+ msg.textContent="Done 🔥 @"+me;
+}
+async function likePost(name){
+ const {data}=await db.from("likes").select("*").eq("post_name",name).eq("username",me);
+ if(data.length) await db.from("likes").delete().eq("post_name",name).eq("username",me);
+ else await db.from("likes").insert({post_name:name,username:me});
+ load();
+}
+async function commentPost(name){
+ const {data}=await db.from("comments").select("*").eq("post_name",name).order("created_at");
+ const old=data.map(c=>"@"+c.username+": "+c.text).join("\n")||"No comment yet";
+ const text=prompt(old+"\n\nWrite your comment:");
+ if(text){await db.from("comments").insert({post_name:name,username:me,text});load();}
+}
+async function followUser(owner){
+ if(owner===me){alert("Na your own post be this oga 😂");return;}
+ const {data}=await db.from("follows").select("*").eq("follower",me).eq("following",owner);
+ if(data.length){await db.from("follows").delete().eq("follower",me).eq("following",owner);alert("Unfollowed @"+owner);}
+ else{await db.from("follows").insert({follower:me,following:owner});alert("You don follow @"+owner+" 🔥");}
+ load();
+}
+async function sharePost(url){
+ if(navigator.share) navigator.share({title:"Kelvick",url});
+ else{navigator.clipboard.writeText(url);alert("Link copied 🔥");}
+}
+async function send(file,name){
+ msg.textContent="Uploading... no close am";
+ const {error}=await db.storage.from("media").upload(me+"__"+name,file);
+ if(error){msg.textContent="Error: "+error.message;return;}
+ msg.textContent="Done 🔥";load();
+}
+function upload(){
+ const file=document.getElementById("file").files[0];
+ if(!file){alert("Choose file first oga");return;}
+ send(file,Date.now()+"-"+file.name.replaceAll(" ","_"));
+}
+async function record(){
+ const btn=document.getElementById("rec");
+ if(recorder&&recorder.state==="recording"){recorder.stop();return;}
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ recorder=new MediaRecorder(stream);chunks=[];
+ recorder.ondataavailable=e=>chunks.push(e.data);
+ recorder.onstop=()=>{btn.textContent="🎤";stream.getTracks().forEach(t=>t.stop());
+ send(new Blob(chunks,{type:"audio/webm"}),"voice-"+Date.now()+".webm");};
+ recorder.start();btn.textContent="⏹️";msg.textContent="Recording... tap ⏹️ to finish";
+}
+load();
+</script></body></html>
