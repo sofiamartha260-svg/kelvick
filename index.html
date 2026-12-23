@@ -45,7 +45,9 @@ button{cursor:pointer}.red{background:#fe2c55;color:#fff;border:0;padding:14px;b
 
 <section id="postPage" class="page"><div class="box">
 <h2>Post for KELVICK</h2><br>
-<input type="file" id="file" accept="image/*,video/*,audio/*">
+<input type="file" id="file" accept="image/*,video/*,audio/*" onchange="previewFile()" style="display:none">
+<button class="red" style="background:#333" onclick="pickMedia()">📁 Choose photo / video</button><br><br>
+<div id="preview"></div><br>
 <button class="red" onclick="upload()">➕ Post am</button><br><br>
 <button class="red" style="background:#333" onclick="record()" id="rec">🎤 Record voice note</button>
 <p id="postMsg" style="margin-top:15px"></p></div></section>
@@ -78,7 +80,7 @@ button{cursor:pointer}.red{background:#fe2c55;color:#fff;border:0;padding:14px;b
 <nav id="nav">
 <button onclick="showPage('home')">🏠<span>Home</span></button>
 <button onclick="showPage('discover')">🔍<span>Discover</span></button>
-<button id="plus" onclick="showPage('postPage')">+</button>
+<button id="plus" onclick="pickMedia()">+</button>
 <button onclick="showPage('chat')">💬<span>Chat</span></button>
 <button onclick="showPage('profile')">👤<span>Profile</span></button>
 </nav>
@@ -105,8 +107,8 @@ async function authAction(){
   if(!name){$("authMsg").textContent="Write username first";return;}
   const {data,error}=await db.auth.signUp({email,password:pass});
   if(error){$("authMsg").textContent=error.message;return;}
-  if(data.user) await db.from("profiles").insert({id:data.user.id,username:name,email});
-  if(data.session) enter(data.user);
+  if(data.user)await db.from("profiles").insert({id:data.user.id,username:name,email});
+  if(data.session)enter(data.user);
   else $("authMsg").textContent="Account don create, now Login";
  }
 }
@@ -119,8 +121,34 @@ async function enter(user){
 async function logout(){await db.auth.signOut();location.reload();}
 db.auth.getSession().then(({data})=>{if(data.session)enter(data.session.user);});
 
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");
-if(id==="profile")loadProfile();if(id==="chat")loadChat();if(id==="discover")loadUsers();}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ if(id!=="home")document.querySelectorAll("#feed video").forEach(v=>v.pause());
+ if(id==="profile")loadProfile();
+ if(id==="chat")loadChat();
+ if(id==="discover")loadUsers();
+}
+function pickMedia(){showPage("postPage");$("file").click();}
+function previewFile(){
+ const f=$("file").files[0];if(!f)return;
+ const url=URL.createObjectURL(f);
+ $("preview").innerHTML=f.type.startsWith("video")?
+ `<video src="${url}" controls style="width:100%;max-height:55vh"></video>`:
+ f.type.startsWith("image")?
+ `<img src="${url}" style="width:100%;max-height:55vh;object-fit:cover">`:"🎵 Audio don choose";
+ $("postMsg").textContent="Na this one you choose. Tap Post am 🔥";
+}
+
+setInterval(function(){
+ document.querySelectorAll("#feed video").forEach(function(v){
+  const r=v.getBoundingClientRect();
+  const visible=r.top>=-120 && r.bottom<=window.innerHeight+120;
+  if(visible && $("home").classList.contains("active")){
+   v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){});});
+  }else v.pause();
+ });
+},400);
 
 async function countRows(table,col,val){const {count}=await db.from(table).select("*",{count:"exact",head:true}).eq(col,val);return count||0;}
 async function getFiles(){const {data}=await db.storage.from("media").list("",{sortBy:{column:"created_at",order:"desc"}});
@@ -135,7 +163,7 @@ async function loadFeed(){
   const likes=await countRows("likes","post_name",f.name);
   const comments=await countRows("comments","post_name",f.name);
   const followers=await countRows("follows","following",owner);
-  let media=/\.(mp4|mov)$/i.test(f.name)?`<video src="${url}" controls loop playsinline></video>`:
+  let media=/\.(mp4|mov)$/i.test(f.name)?`<video src="${url}" loop playsinline preload="metadata"></video>`:
   /\.(mp3|wav|m4a|ogg|webm)$/i.test(f.name)?`<div><div class="big">🎵</div><audio src="${url}" controls></audio></div>`:`<img src="${url}">`;
   const d=document.createElement("div");d.className="post";
   d.innerHTML=media+`<div class="owner"><b>@${owner}</b> • ${followers} followers<br>
@@ -144,6 +172,7 @@ async function loadFeed(){
   <button onclick="likePost('${f.name}')">❤️<span>${likes}</span></button>
   <button onclick="openComments('${f.name}')">💬<span>${comments}</span></button>
   <button onclick="sharePost('${url}')">↗️<span>Share</span></button></div>`;
+  d.onclick=function(e){if(e.target.tagName==="VIDEO"){e.target.paused?e.target.play():e.target.pause();}};
   $("feed").appendChild(d);
  }
 }
@@ -177,7 +206,7 @@ async function sendFile(file,name){$("postMsg").textContent="Uploading... no clo
  const {error}=await db.storage.from("media").upload(me+"__"+name,file);
  $("postMsg").textContent=error?"Error: "+error.message:"Post don go live 🔥";
  if(!error){loadFeed();loadProfile();showPage("home");}}
-function upload(){const file=$("file").files[0];if(!file){$("postMsg").textContent="Choose video or picture first";return;}
+function upload(){const file=$("file").files[0];if(!file){$("postMsg").textContent="Tap + choose video or picture first";return;}
  sendFile(file,Date.now()+"-"+file.name.replaceAll(" ","_"));}
 async function record(){
  if(recorder&&recorder.state==="recording"){recorder.stop();return;}
