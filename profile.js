@@ -2,7 +2,7 @@
 function findDP(){
 let marked=document.querySelector('[data-kelvick-mark]');
 if(marked)return marked;
-let big=[...document.querySelectorAll('div')].filter(e=>e.textContent.trim().length==1&&e.offsetWidth>80&&e.offsetHeight>50);
+let big=[...document.querySelectorAll('*')].filter(e=>e.children.length==0&&e.textContent.trim().length==1&&e.offsetWidth>=50&&e.offsetWidth<=100&&e.offsetHeight>=50&&e.offsetHeight<=100);
 if(big[0])return big[0];
 return document.querySelector('#avatar,#dp,#profilePic,.avatar,.profile-pic');
 }
