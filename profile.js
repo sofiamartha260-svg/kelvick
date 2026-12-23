@@ -1,5 +1,25 @@
 (function(){
-function show(u){document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&e.textContent.trim().length===1&&e.offsetWidth>=50&&e.offsetWidth<=120){e.style.backgroundImage='url('+u+')';e.style.backgroundSize='cover';e.style.backgroundPosition='center';e.style.color='transparent'}})}
-let saved=localStorage.getItem('kelvick_avatar');if(saved)setInterval(()=>show(saved),1000);
-document.addEventListener('change',e=>{let f=e.target.files&&e.target.files[0];if(!f||!f.type.startsWith('image/'))return;let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=400;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,400,400);saved=c.toDataURL('image/jpeg',0.85);localStorage.setItem('kelvick_avatar',saved);show(saved);alert('Profile picture saved ✅')};img.src=r.result};r.readAsDataURL(f)},true);
+function findDP(){
+let els=[...document.querySelectorAll('#avatar,#dp,#profilePic,#profile-pic,.avatar,.profile-pic,.dp,img')];
+let big=[...document.querySelectorAll('div')].filter(e=>e.textContent.trim().length==1&&e.offsetWidth>80&&e.offsetHeight>80);
+return big[0]||els[0];
+}
+function show(){
+let saved=localStorage.getItem('kelvick_dp');
+if(!saved)return;
+let el=findDP();
+if(!el||el.dataset.kelvickDp==saved)return;
+el.dataset.kelvickDp=saved;
+if(el.tagName=='IMG'){el.src=saved;}
+else{el.innerHTML='<img src="'+saved+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">';}
+}
+document.addEventListener('change',function(e){
+let f=e.target.files&&e.target.files[0];
+if(!f||!f.type.startsWith('image/'))return;
+let r=new FileReader();
+r.onload=function(){localStorage.setItem('kelvick_dp',r.result);let el=findDP();if(el)delete el.dataset.kelvickDp;show();};
+r.readAsDataURL(f);
+},true);
+setInterval(show,400);
+show();
 })();
